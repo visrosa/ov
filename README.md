@@ -86,6 +86,7 @@
   * 4.31. [Ruler](#ruler)
   * 4.32. [Redirect output](#redirect-output)
   * 4.33. [Suppress styles](#suppress-styles)
+  * 4.34. [Kitty graphics](#kitty-graphics)
 * 5. [How to reduce memory usage](#how-to-reduce-memory-usage)
   * 5.1. [Regular file (seekable)](#regular-file-(seekable))
   * 5.2. [Other files, pipes(Non-seekable)](#other-files,-pipes(non-seekable))
@@ -1317,6 +1318,20 @@ For example:
 * `i2` inverts all styles, then toggles style 2 again
 
 ![ov-styles.png](docs/ov-styles.png)
+
+###  4.34. <a name='kitty-graphics'></a>Kitty graphics
+
+`ov` displays images of the [kitty graphics protocol](https://sw.kovidgoyal.net/kitty/graphics-protocol/) that use [Unicode placeholders](https://sw.kovidgoyal.net/kitty/graphics-protocol/#unicode-placeholders).
+The placeholders are displayed as text, so the images scroll together with the text.
+
+```console
+kitten icat --unicode-placeholder image.png | ov
+```
+
+`ov` sends the image to the terminal when its placeholders are displayed, and deletes it on exit.
+Images displayed directly at the cursor position (without placeholders) are not displayed.
+
+This requires a terminal that supports Unicode placeholders, such as kitty or Ghostty, and true color.
 
 ##  5. <a name='how-to-reduce-memory-usage'></a>How to reduce memory usage
 
