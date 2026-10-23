@@ -124,7 +124,7 @@ type Root struct {
 	// sidebarScrolls holds scroll positions for each sidebarMode.
 	sidebarScrolls map[SidebarMode]sidebarScroll
 	// kittySent holds the kitty graphics images sent to the terminal.
-	kittySent map[uint32]*kittyImage
+	kittySent kittySent
 }
 
 // ScreenStateNotReady and the following values identify screen lifecycle states.

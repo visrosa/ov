@@ -73,11 +73,32 @@ func (k *kittyImages) add(line []byte) {
 	}
 }
 
+// match returns the images whose keys are in keys.
+func (k *kittyImages) match(keys map[uint32]bool) []*kittyImage {
+	k.mu.RLock()
+	defer k.mu.RUnlock()
+	var images []*kittyImage
+	for id, img := range k.images {
+		if keys[id&kittyKeyMask] {
+			images = append(images, img)
+		}
+	}
+	return images
+}
+
 // len returns the number of images.
 func (k *kittyImages) len() int {
 	k.mu.RLock()
 	defer k.mu.RUnlock()
 	return len(k.images)
+}
+
+// kittySent holds the kitty graphics images sent to the terminal.
+type kittySent struct {
+	// images is a map of image IDs to the images sent.
+	images map[uint32]*kittyImage
+	// mu controls the mutex.
+	mu sync.Mutex
 }
 
 // parseKittyGraphics returns the kitty graphics images transmitted in the line.
@@ -286,34 +307,38 @@ func (root *Root) kittyPlaceholderKeys() map[uint32]bool {
 
 // writeKittyImages writes the images that match the keys and have not been sent yet.
 func (root *Root) writeKittyImages(w io.Writer, images *kittyImages, keys map[uint32]bool) {
-	images.mu.RLock()
-	defer images.mu.RUnlock()
-	if root.kittySent == nil {
-		root.kittySent = make(map[uint32]*kittyImage)
+	sent := &root.kittySent
+	sent.mu.Lock()
+	defer sent.mu.Unlock()
+	if sent.images == nil {
+		sent.images = make(map[uint32]*kittyImage)
 	}
-	for id, img := range images.images {
-		if !keys[id&kittyKeyMask] || root.kittySent[id] == img {
+	for _, img := range images.match(keys) {
+		if sent.images[img.id] == img {
 			continue
 		}
 		if _, err := w.Write(img.cmd); err != nil {
 			log.Printf("kitty graphics: %v", err)
 			return
 		}
-		root.kittySent[id] = img
+		sent.images[img.id] = img
 	}
 }
 
 // deleteKittyImages deletes the kitty graphics images sent to the terminal.
 func (root *Root) deleteKittyImages() {
-	if len(root.kittySent) == 0 {
+	sent := &root.kittySent
+	sent.mu.Lock()
+	defer sent.mu.Unlock()
+	if len(sent.images) == 0 {
 		return
 	}
 	tty, ok := root.Screen.Tty()
 	if !ok {
 		return
 	}
-	for id := range root.kittySent {
+	for id := range sent.images {
 		fmt.Fprintf(tty, "%sa=d,d=I,i=%d,q=2%s", kittyAPCStart, id, kittyAPCEnd)
 	}
-	clear(root.kittySent)
+	clear(sent.images)
 }

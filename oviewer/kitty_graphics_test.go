@@ -243,12 +243,12 @@ func TestRoot_drawKittyGraphics(t *testing.T) {
 					t.Errorf("placeholder key = %v, want %v", key, id&kittyKeyMask)
 				}
 			}
-			if root.kittySent[id] == nil {
+			if root.kittySent.images[id] == nil {
 				t.Errorf("image %d is not sent", id)
 			}
 			root.deleteKittyImages()
-			if len(root.kittySent) != 0 {
-				t.Errorf("kittySent = %v, want empty", root.kittySent)
+			if len(root.kittySent.images) != 0 {
+				t.Errorf("kittySent = %v, want empty", root.kittySent.images)
 			}
 		})
 	}
