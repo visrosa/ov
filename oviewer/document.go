@@ -248,6 +248,8 @@ type store struct {
 	offset int64
 	// formfeedTime adds time on formfeed.
 	formfeedTime bool
+	// images holds the kitty graphics images found in the lines.
+	images kittyImages
 }
 
 // chunk stores the contents of the split file as slices of strings.
@@ -619,6 +621,7 @@ func (m *Document) getLineC(lN int) LineC {
 	}
 
 	org, style, err := m.contentsLine(lN)
+	m.inheritKittyPlaceholders(lN, org)
 	m.addLineStyleList(org, style)
 	if err != nil && errors.Is(err, ErrOutOfRange) {
 		lc := make(contents, 1)

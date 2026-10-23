@@ -123,6 +123,8 @@ type Root struct {
 	sidebarWidth int
 	// sidebarScrolls holds scroll positions for each sidebarMode.
 	sidebarScrolls map[SidebarMode]sidebarScroll
+	// kittySent holds the kitty graphics images sent to the terminal.
+	kittySent map[uint32]*kittyImage
 }
 
 // ScreenStateNotReady and the following values identify screen lifecycle states.
@@ -807,6 +809,7 @@ func (root *Root) prepareAllDocuments() {
 // Close closes the oviewer.
 func (root *Root) Close() {
 	root.screenState.Store(ScreenStateTerminated)
+	root.deleteKittyImages()
 	root.Screen.Fini()
 }
 

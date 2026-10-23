@@ -51,6 +51,7 @@ func (root *Root) draw(ctx context.Context) {
 	root.drawSelect()
 	root.drawStatus()
 	root.drawTitle()
+	root.sendKittyImages()
 }
 
 // drawBody draws the body.

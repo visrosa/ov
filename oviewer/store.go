@@ -291,6 +291,22 @@ func (s *store) append(chunk *chunk, updateNum bool, line []byte) {
 		s.appendOnly(chunk, line)
 	}
 	s.offset = s.size
+	s.addImages(chunk, line)
+}
+
+// addImages adds the kitty graphics images in the last line of the chunk.
+// The last line is used because a line without a newline at EOF is joined later.
+// A line without ESC cannot complete a kitty graphics command.
+func (s *store) addImages(chunk *chunk, line []byte) {
+	if bytes.IndexByte(line, 0x1b) < 0 {
+		return
+	}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if len(chunk.lines) == 0 {
+		return
+	}
+	s.images.add(chunk.lines[len(chunk.lines)-1])
 }
 
 // appendOnly appends to the line of the chunk.
